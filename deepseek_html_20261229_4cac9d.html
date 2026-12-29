@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ScholPath — Tìm học bổng & Lộ trình du học</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+      }
+    }
+  }
+</script>
+<style>
+  /* ===== THEME TOKENS ===== */
+  :root {
+    --bg: #F6F8FC;
+    --bg-glow: radial-gradient(1200px 600px at 15% -10%, rgba(27,54,93,0.10), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(13,148,136,0.08), transparent 55%);
+    --card: #FFFFFF;
+    --card-2: #FBFCFE;
+    --border: rgba(15,23,42,0.07);
+    --border-strong: rgba(15,23,42,0.12);
+    --ink: #1B365D;
+    --text: #0F172A;
+    --text-muted: #64748B;
+    --primary: #1B365D;
+    --primary-contrast: #FFFFFF;
+    --teal: #0D9488;
+    --teal-soft: rgba(13,148,136,0.10);
+    --amber: #D97706;
+    --amber-soft: rgba(217,119,6,0.10);
+    --danger: #DC2626;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04);
+    --shadow-md: 0 2px 6px rgba(15,23,42,0.05), 0 12px 28px rgba(15,23,42,0.07);
+    --shadow-lg: 0 8px 24px rgba(15,23,42,0.08), 0 24px 60px rgba(15,23,42,0.10);
+    --glass: rgba(255,255,255,0.72);
+    --glass-border: rgba(255,255,255,0.6);
+  }
+  .dark {
+    --bg: #0A1020;
+    --bg-glow: radial-gradient(1200px 600px at 15% -10%, rgba(60,110,200,0.18), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(20,180,160,0.10), transparent 55%);
+    --card: #111A2E;
+    --card-2: #0E1628;
+    --border: rgba(148,163,184,0.14);
+    --border-strong: rgba(148,163,184,0.24);
+    --ink: #DBE6F5;
+    --text: #E8EEF8;
+    --text-muted: #94A3B8;
+    --primary: #2F5488;
+    --primary-contrast: #FFFFFF;
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45,212,191,0.12);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251,191,36,0.12);
+    --danger: #F87171;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.25);
+    --shadow-md: 0 2px 6px rgba(0,0,0,0.35), 0 12px 28px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.4), 0 24px 60px rgba(0,0,0,0.35);
+    --glass: rgba(17,26,46,0.72);
+    --glass-border: rgba(148,163,184,0.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    background-image: var(--bg-glow);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .35s ease, color .35s ease;
+    min-height: 100vh;
+  }
+
+  .t-ink { color: var(--ink); }
+  .t-muted { color: var(--text-muted); }
+  .t-teal { color: var(--teal); }
+  .t-amber { color: var(--amber); }
+
+  /* ===== GLASS ===== */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    cursor: pointer; transition: all .2s cubic-bezier(.2,.8,.2,1); min-height: 44px;
+    font-family: inherit; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: var(--primary-contrast); border-color: transparent; }
+  .btn-primary:hover { filter: brightness(1.12); }
+  .btn-saved { background: var(--teal); color: #fff; border-color: transparent; }
+
+  /* ===== CHIPS ===== */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    cursor: pointer; transition: all .18s cubic-bezier(.2,.8,.2,1); min-height: 40px;
+    white-space: nowrap; font-family: inherit;
+  }
+  .chip:hover { border-color: var(--border-strong); }
+  .chip.active { background: var(--primary); color: var(--primary-contrast); border-color: transparent; }
+
+  /* ===== TABS ===== */
+  .tab-btn {
+    padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    color: var(--text-muted); background: transparent; border: none; cursor: pointer;
+    transition: all .2s; min-height: 40px; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .tab-btn.mobile {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 12px; min-width: 64px;
+  }
+
+  /* ===== MATCH RING ===== */
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 3; }
+  .ring-fg { fill: none; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+
+  /* ===== PROGRESS ===== */
+  .progress-track { background: var(--border); border-radius: 999px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), #14b8a6); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+
+  /* ===== TAB PANEL ANIM ===== */
+  .tab-panel { animation: fadeUp .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== MODAL ===== */
+  .modal-backdrop { background: rgba(8,12,24,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .modal-card { animation: modalIn .3s cubic-bezier(.2,.8,.2,1); }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  /* ===== CHAT ===== */
+  .chat-fab {
+    position: fixed; bottom: 88px; right: 16px; z-index: 40;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    color: white; font-size: 24px; border: none; cursor: pointer;
+    box-shadow: var(--shadow-lg); transition: transform .2s cubic-bezier(.2,.8,.2,1);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chat-fab:hover { transform: scale(1.08); }
+  @media (min-width: 768px) { .chat-fab { bottom: 24px; right: 24px; } }
+
+  .chat-panel {
+    position: fixed; bottom: 152px; right: 16px; z-index: 50;
+    width: calc(100vw - 32px); max-width: 380px; height: 520px; max-height: 70vh;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+    animation: modalIn .3s cubic-bezier(.2,.8,.2,1);
+  }
+  @media (min-width: 768px) { .chat-panel { bottom: 88px; right: 24px; } }
+
+  .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-bubble { max-width: 85%; padding: 8px 12px; border-radius: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+  .chat-bubble.bot { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .chat-bubble.user { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .chat-chips { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chat-chip { font-size: 11px; padding: 6px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); cursor: pointer; transition: all .15s; font-family: inherit; }
+  .chat-chip:hover { border-color: var(--border-strong); }
+  .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+  .chat-input { flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; outline: none; min-width: 0; font-family: inherit; }
+  .chat-input:focus { border-color: var(--teal); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px);
+    background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .3s cubic-bezier(.2,.8,.2,1); z-index: 100; box-shadow: var(--shadow-md);
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== IMAGE FALLBACK ===== */
+  .img-wrap { background: linear-gradient(135deg, var(--primary), var(--teal)); }
+  .img-wrap img { transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .img-wrap img.is-hidden { opacity: 0; }
+  .img-fallback-icon {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .img-wrap.has-fallback .img-fallback-icon { opacity: .35; }
+
+  /* ===== REDUCED MOTION ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ===== MISC ===== */
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+  <div class="glass rounded-2xl max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2 sm:gap-3 flex-wrap">
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-extrabold text-lg" style="background:linear-gradient(135deg, var(--primary), var(--teal));">S</div>
+      <div class="hidden sm:block leading-none">
+        <div class="text-sm font-extrabold tracking-tight t-ink">ScholPath</div>
+        <div class="text-[10px] t-muted mt-0.5">Học bổng &amp; Lộ trình</div>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-1 rounded-full whitespace-nowrap" style="background:var(--teal-soft); color:var(--teal);">Miễn phí 100%</span>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-1 mx-auto">
+      <button data-tab="find" class="tab-btn active">Tìm học bổng</button>
+      <button data-tab="learn" class="tab-btn">Cẩm nang &amp; Khóa học</button>
+      <button data-tab="saved" class="tab-btn">Đã lưu <span data-saved-count class="tabular-nums">0</span></button>
+    </nav>
+
+    <div class="flex items-center gap-2 ml-auto">
+      <button id="streakBtn" class="btn px-3 py-2 text-xs" title="Nhịp học &amp; Nhiệm vụ hôm nay">
+        🔥 <span id="streakCount" class="tabular-nums">0</span>
+      </button>
+      <button id="themeToggle" class="btn px-3 py-2 text-sm" title="Chuyển giao diện">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NORTH STAR BAR ============ -->
+<div id="northStar" class="hidden max-w-6xl mx-auto px-4 sm:px-6 mt-3"></div>
+
+<!-- ============ MAIN ============ -->
+<main class="pb-28 md:pb-16">
+
+  <!-- ===== TAB 1: FIND ===== -->
+  <section id="tab-find" class="tab-panel">
+
+    <!-- HERO WITH IMAGE -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+      <div class="relative rounded-2xl overflow-hidden img-wrap" style="min-height:260px;">
+        <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1600&q=80&auto=format&fit=crop"
+             alt="ScholPath hero"
+             class="absolute inset-0 w-full h-full object-cover"
+             onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+        <div class="img-fallback-icon">🏛️</div>
+        <div class="absolute inset-0" style="background:linear-gradient(105deg, rgba(10,16,32,0.88) 0%, rgba(10,16,32,0.55) 55%, rgba(10,16,32,0.35) 100%);"></div>
+        <div class="relative p-6 sm:p-10 py-10 sm:py-16">
+          <div class="max-w-xl">
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Tìm học bổng &amp; lộ trình du học <span style="color:#5EEAD4;">phù hợp với bạn</span>
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-white/85 leading-relaxed">
+              Đánh giá trình độ, nhận lộ trình cá nhân hóa và danh sách trường khớp với hồ sơ — hoàn toàn miễn phí.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <button id="fillSample" class="btn btn-primary">Điền hồ sơ mẫu</button>
+              <button id="resetForm" class="btn" style="background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.3);">Đặt lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+      <div class="card p-5 sm:p-7">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="text-lg">📝</span>
+          <h2 class="text-lg font-bold tracking-tight t-ink">Hồ sơ đánh giá trình độ</h2>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Bậc học -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">Bậc học</label>
+            <div class="flex flex-wrap gap-2" data-group="degree">
+              <button type="button" class="chip" data-value="highschool">Cấp 3 (THPT)</button>
+              <button type="button" class="chip" data-value="undergrad">Đại học</button>
+              <button type="button" class="chip" data-value="prep">Dự bị</button>
+              <button type="button" class="chip" data-value="master">Thạc sĩ</button>
+            </div>
+          </div>
+
+          <!-- GPA -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">GPA <span class="t-muted font-normal">(thang 4.0)</span></label>
+            <div class="flex flex-wrap gap-2" data-group="gpa">
+              <button type="button" class="chip" data-value="3.0">3.0</button>
+              <button type="button" class="chip" data-value="3.2">3.2</button>
+              <button type="button" class="chip" data-value="3.4">3.4</button>
+              <button type="button" class="chip" data-value="3.6">3.6</button>
+              <button type="button" class="chip" data-value="3.8">3.8</button>
+            </div>
+          </div>
+
+          <!-- IELTS -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">IELTS / Ngoại ngữ</label>
+            <div class="flex flex-wrap gap-2" data-group="ielts">
+              <button type="button" class="chip" data-value="5.5">5.5</button>
+              <button type="button" class="chip" data-value="6.0">6.0</button>
+              <button type="button" class="chip" data-value="6.5">6.5</button>
+              <button type="button" class="chip" data-value="7.0">7.0</button>
+              <button type="button" class="chip" data-value="7.5">7.5</button>
+            </div>
+          </div>
+
+          <!-- Thành tích -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">Thành tích <span class="t-muted font-normal">(chọn nhiều)</span></label>
+            <div class="flex flex-wrap gap-2" data-group="achievements" data-multi="true">
+              <button type="button" class="chip" data-value="research">Nghiên cứu khoa học</button>
+              <button type="button" class="chip" data-value="olympiad">Olympic/Học sinh giỏi</button>
+              <button type="button" class="chip" data-value="leadership">Lãnh đạo &amp; CLB</button>
+              <button type="button" class="chip" data-value="community">Tình nguyện &amp; Cộng đồng</button>
+              <button type="button" class="chip" data-value="stem">STEM &amp; Sáng chế</button>
+              <button type="button" class="chip" data-value="arts">Nghệ thuật &amp; Thể thao</button>
+            </div>
+          </div>
+
+          <!-- Khu vực -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">Khu vực mong muốn</label>
+            <div class="flex flex-wrap gap-2" data-group="region">
+              <button type="button" class="chip" data-value="any">Bất kỳ</button>
+              <button type="button" class="chip" data-value="usa">Hoa Kỳ</button>
+              <button type="button" class="chip" data-value="ca">Canada</button>
+              <button type="button" class="chip" data-value="eu">Châu Âu</button>
+              <button type="button" class="chip" data-value="au">Úc</button>
+              <button type="button" class="chip" data-value="asia">Châu Á</button>
+            </div>
+          </div>
+
+          <!-- Ngân sách -->
+          <div>
+            <label class="block text-sm font-semibold mb-2.5 t-ink">Ngân sách tối đa / năm <span class="t-muted font-normal">(USD)</span></label>
+            <div class="flex flex-wrap gap-2" data-group="budget">
+              <button type="button" class="chip" data-value="10000">$10k</button>
+              <button type="button" class="chip" data-value="20000">$20k</button>
+              <button type="button" class="chip" data-value="35000">$35k</button>
+              <button type="button" class="chip" data-value="50000">$50k</button>
+              <button type="button" class="chip" data-value="70000">$70k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-7">
+          <button id="computeBtn" class="btn btn-primary w-full sm:w-auto">Xem lộ trình &amp; Trường phù hợp →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultsSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 mt-8">
+
+      <!-- Explore banner -->
+      <div id="exploreBanner" class="hidden mb-4 p-3 rounded-xl flex items-center justify-between gap-3" style="background:var(--teal-soft); color:var(--teal);">
+        <span class="text-sm font-semibold">Đang xem: <span id="exploreLabel"></span></span>
+        <button id="clearExplore" class="text-xs underline font-semibold shrink-0">Xóa bộ lọc</button>
+      </div>
+
+      <!-- Roadmap -->
+      <div id="roadmapWrap" class="mb-8">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-lg">🧭</span>
+          <h2 class="text-lg font-bold tracking-tight t-ink">Lộ trình cá nhân hóa</h2>
+        </div>
+        <div id="roadmap" class="grid gap-3 sm:grid-cols-3"></div>
+      </div>
+
+      <!-- Filters -->
+      <div id="filterWrap" class="flex items-center gap-2 mb-4 overflow-x-auto pb-1">
+        <span class="text-sm font-semibold t-muted shrink-0">Lọc:</span>
+        <div id="filterPills" class="flex gap-2"></div>
+      </div>
+
+      <!-- School grid -->
+      <div id="schoolGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <section id="exploreSection" class="max-w-6xl mx-auto px-4 sm:px-6 mt-12 mb-6">
+      <div class="mb-6">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight t-ink">Khám phá nhanh</h2>
+        <p class="t-muted mt-1 text-sm">Duyệt nhanh các trường và mẹo hữu ích</p>
+      </div>
+      <div id="exploreContent"></div>
+    </section>
+
+  </section>
+
+  <!-- ===== TAB 2: LEARN ===== -->
+  <section id="tab-learn" class="tab-panel hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight t-ink">Cẩm nang &amp; Khóa học</h1>
+      <p class="mt-2 t-muted">Kiến thức thực tế để chinh phục học bổng và hồ sơ du học.</p>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div id="courseTopics" class="flex flex-wrap gap-2 mb-5"></div>
+      <div id="courseGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 3: SAVED ===== -->
+  <section id="tab-saved" class="tab-panel hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight t-ink">Đã lưu</h1>
+      <p class="mt-2 t-muted">Danh sách trường bạn đang cân nhắc.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="exportICS" class="btn">📅 Xuất lịch (.ics)</button>
+        <button id="copySummary" class="btn">📋 Sao chép tóm tắt</button>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div id="savedList" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="savedEmpty" class="hidden text-center py-16">
+        <div class="text-5xl mb-3">♡</div>
+        <p class="text-lg font-bold t-ink">Chưa có trường nào được lưu</p>
+        <p class="t-muted mt-1">Hãy khám phá tab "Tìm học bổng" và lưu những trường bạn thích.</p>
+        <button id="goFind" class="btn btn-primary mt-4">Khám phá ngay</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-30 px-3 pb-3">
+  <div class="glass rounded-2xl max-w-md mx-auto px-2 py-2 flex items-center justify-around">
+    <button data-tab="find" class="tab-btn mobile active">
+      <span class="text-lg">🔍</span>
+      <span class="text-[10px]">Tìm</span>
+    </button>
+    <button data-tab="learn" class="tab-btn mobile">
+      <span class="text-lg">📚</span>
+      <span class="text-[10px]">Cẩm nang</span>
+    </button>
+    <button data-tab="saved" class="tab-btn mobile">
+      <span class="text-lg">♥</span>
+      <span class="text-[10px]">Đã lưu <span data-saved-count class="tabular-nums">0</span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ STREAK POPOVER ============ -->
+<div id="streakPopover" class="hidden fixed z-40 glass rounded-2xl p-4 shadow-lg" style="top: 80px; right: 12px; width: 280px;">
+  <div class="flex items-center justify-between mb-3">
+    <span class="text-sm font-bold t-ink">🔥 Nhịp học</span>
+    <button id="streakClose" class="text-xs t-muted px-1">✕</button>
+  </div>
+  <p class="text-xs t-muted mb-3">Bạn đã truy cập <b class="t-ink"><span id="streakCountPop" class="tabular-nums">0</span> ngày</b> liên tiếp.</p>
+  <div class="text-[10px] font-semibold uppercase tracking-wider t-muted mb-1">Nhiệm vụ hôm nay</div>
+  <div id="questList"></div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modalBackdrop" class="modal-backdrop fixed inset-0 z-[60] items-center justify-center p-4" style="display:none;">
+  <div id="modalCard" class="modal-card card max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8">
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ============ CHAT ============ -->
+<button id="chatFab" class="chat-fab" title="Trợ lý ScholPath">💬</button>
+<div id="chatPanel" class="chat-panel" style="display:none;">
+  <div class="chat-header">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold" style="background:linear-gradient(135deg,var(--primary),var(--teal));">S</div>
+      <div>
+        <div class="text-sm font-bold t-ink">Trợ lý ScholPath</div>
+        <div class="text-[10px] t-muted">Trực tuyến</div>
+      </div>
+    </div>
+    <button id="chatClose" class="btn px-2 py-1 text-xs">✕</button>
+  </div>
+  <div id="chatMessages" class="chat-messages"></div>
+  <div id="chatChips" class="chat-chips"></div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatInput" maxlength="300" placeholder="Hỏi về học bổng..." class="chat-input" autocomplete="off" />
+    <button id="chatSend" type="submit" class="btn btn-primary px-3 py-2 text-sm">Gửi</button>
+  </form>
+</div>
+
+<script>
+/* =====================================================================
+   1. DATA
+   ===================================================================== */
+
+const SCHOLARSHIPS_DATA = [
+  /* ===== CẤP 3 (THPT) — 4 trường ===== */
+  {
+    id: 'uwc', school: 'United World College', country: 'Singapore', flag: '🇸🇬', region: 'asia',
+    scholarship: 'UWC National Committee Scholarship', degree: 'highschool',
+    gpa: 3.5, ielts: 6.0, achievements: ['leadership', 'community'],
+    budget: 30000, deadline: '2026-02-15', checked: '2025-11-22',
+    official_url: 'https://www.uwc.org/',
+    cover_image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Học bổng toàn phần', 'Mạng lưới toàn cầu', 'Chương trình IB'],
+  },
+  {
+    id: 'andover', school: 'Phillips Academy Andover', country: 'Hoa Kỳ', flag: '🇺🇸', region: 'usa',
+    scholarship: 'Andover Financial Aid', degree: 'highschool',
+    gpa: 3.6, ielts: 6.5, achievements: ['leadership', 'arts'],
+    budget: 45000, deadline: '2026-01-15', checked: '2025-11-20',
+    official_url: 'https://www.andover.edu/',
+    cover_image: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Nội trú hàng đầu', 'Hỗ trợ tài chính linh hoạt', 'Cơ sở hiện đại'],
+  },
+  {
+    id: 'aiglon', school: 'Aiglon College', country: 'Thụy Sĩ', flag: '🇨🇭', region: 'eu',
+    scholarship: 'Aiglon Merit Scholarship', degree: 'highschool',
+    gpa: 3.4, ielts: 6.0, achievements: ['community', 'arts'],
+    budget: 50000, deadline: '2026-03-01', checked: '2025-11-18',
+    official_url: 'https://www.aiglon.ch/',
+    cover_image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Môi trường quốc tế', 'Chương trình IB', 'Học bổng theo năng lực'],
+  },
+  {
+    id: 'sas', school: 'Singapore American School', country: 'Singapore', flag: '🇸🇬', region: 'asia',
+    scholarship: 'SAS Scholars Program', degree: 'highschool',
+    gpa: 3.3, ielts: 6.0, achievements: ['stem', 'leadership'],
+    budget: 35000, deadline: '2026-02-01', checked: '2025-11-15',
+    official_url: 'https://www.sas.edu.sg/',
+    cover_image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Chương trình AP', 'Giáo viên quốc tế', 'Hỗ trợ học bổng'],
+  },
+
+  /* ===== ĐẠI HỌC — 7 trường ===== */
+  {
+    id: 'mit', school: 'MIT', country: 'Hoa Kỳ', flag: '🇺🇸', region: 'usa',
+    scholarship: 'MIT Global Scholarship', degree: 'undergrad',
+    gpa: 3.7, ielts: 7.0, achievements: ['research', 'olympiad'],
+    budget: 62000, deadline: '2026-01-01', checked: '2025-11-20',
+    official_url: 'https://www.mit.edu/',
+    cover_image: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Nghiên cứu mạnh', 'Mạng lưới toàn cầu', 'Hỗ trợ tài chính linh hoạt'],
+  },
+  {
+    id: 'melbourne', school: 'University of Melbourne', country: 'Úc', flag: '🇦🇺', region: 'au',
+    scholarship: 'Melbourne International Merit', degree: 'undergrad',
+    gpa: 3.3, ielts: 6.5, achievements: ['leadership', 'community'],
+    budget: 38000, deadline: '2026-03-31', checked: '2025-11-18',
+    official_url: 'https://www.unimelb.edu.au/',
+    cover_image: 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Môi trường đa văn hóa', 'Học bổng tự động xét', 'Thành phố đáng sống'],
+  },
+  {
+    id: 'toronto', school: 'University of Toronto', country: 'Canada', flag: '🇨🇦', region: 'ca',
+    scholarship: 'Lester B. Pearson', degree: 'undergrad',
+    gpa: 3.8, ielts: 7.0, achievements: ['leadership', 'community'],
+    budget: 48000, deadline: '2026-01-15', checked: '2025-11-22',
+    official_url: 'https://www.utoronto.ca/',
+    cover_image: 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Học bổng toàn phần', 'Cộng đồng năng động', 'Cơ hội nghiên cứu'],
+  },
+  {
+    id: 'nus', school: 'National University of Singapore', country: 'Singapore', flag: '🇸🇬', region: 'asia',
+    scholarship: 'NUS Global Merit', degree: 'undergrad',
+    gpa: 3.6, ielts: 6.5, achievements: ['stem', 'leadership'],
+    budget: 28000, deadline: '2026-02-28', checked: '2025-11-19',
+    official_url: 'https://www.nus.edu.sg/',
+    cover_image: 'https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Xếp hạng châu Á', 'Học phí hợp lý', 'Kết nối doanh nghiệp'],
+  },
+  {
+    id: 'tokyo', school: 'University of Tokyo', country: 'Nhật Bản', flag: '🇯🇵', region: 'asia',
+    scholarship: 'MEXT-style Scholarship', degree: 'undergrad',
+    gpa: 3.4, ielts: 6.0, achievements: ['research', 'stem'],
+    budget: 16000, deadline: '2026-04-30', checked: '2025-11-15',
+    official_url: 'https://www.u-tokyo.ac.jp/',
+    cover_image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Chi phí thấp', 'Hỗ trợ sinh hoạt', 'Nghiên cứu đỉnh cao'],
+  },
+  {
+    id: 'amsterdam', school: 'University of Amsterdam', country: 'Hà Lan', flag: '🇳🇱', region: 'eu',
+    scholarship: 'Amsterdam Excellence', degree: 'undergrad',
+    gpa: 3.5, ielts: 6.5, achievements: ['community', 'arts'],
+    budget: 22000, deadline: '2026-02-01', checked: '2025-11-17',
+    official_url: 'https://www.uva.nl/',
+    cover_image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Giảng dạy tiếng Anh', 'Thành phố quốc tế', 'Cộng đồng cởi mở'],
+  },
+  {
+    id: 'kaist', school: 'KAIST', country: 'Hàn Quốc', flag: '🇰🇷', region: 'asia',
+    scholarship: 'KAIST Global Fellowship', degree: 'undergrad',
+    gpa: 3.5, ielts: 6.5, achievements: ['research', 'stem'],
+    budget: 20000, deadline: '2026-03-10', checked: '2025-11-21',
+    official_url: 'https://www.kaist.ac.kr/',
+    cover_image: 'https://images.unsplash.com/photo-1588072432836-e10032774350?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Học bổng toàn phần', 'Công nghệ hàng đầu', 'Hỗ trợ nghiên cứu'],
+  },
+
+  /* ===== DỰ BỊ — 2 trường ===== */
+  {
+    id: 'uclfound', school: 'UCL Foundation', country: 'Anh', flag: '🇬🇧', region: 'eu',
+    scholarship: 'UCL Foundation Bursary', degree: 'prep',
+    gpa: 3.2, ielts: 5.5, achievements: ['leadership'],
+    budget: 30000, deadline: '2026-05-01', checked: '2025-11-10',
+    official_url: 'https://www.ucl.ac.uk/',
+    cover_image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Lộ trình vào UCL', 'Hỗ trợ học thuật', 'Môi trường đa quốc gia'],
+  },
+  {
+    id: 'monashcol', school: 'Monash College', country: 'Úc', flag: '🇦🇺', region: 'au',
+    scholarship: 'Monash Foundation Scholarship', degree: 'prep',
+    gpa: 3.0, ielts: 5.5, achievements: ['community'],
+    budget: 25000, deadline: '2026-04-15', checked: '2025-11-12',
+    official_url: 'https://www.monashcollege.edu.au/',
+    cover_image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Chuyển tiếp Monash', 'Học phí hợp lý', 'Hỗ trợ sinh viên quốc tế'],
+  },
+
+  /* ===== THẠC SĨ — 2 trường ===== */
+  {
+    id: 'oxfordmpp', school: 'University of Oxford', country: 'Anh', flag: '🇬🇧', region: 'eu',
+    scholarship: 'Oxford MPP Scholarship', degree: 'master',
+    gpa: 3.6, ielts: 7.0, achievements: ['research', 'leadership'],
+    budget: 55000, deadline: '2026-01-08', checked: '2025-11-21',
+    official_url: 'https://www.ox.ac.uk/',
+    cover_image: 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Danh tiếng toàn cầu', 'Mạng lưới cựu sinh viên', 'Học bổng nghiên cứu'],
+  },
+  {
+    id: 'ethz', school: 'ETH Zurich', country: 'Thụy Sĩ', flag: '🇨🇭', region: 'eu',
+    scholarship: 'ETH Excellence Scholarship', degree: 'master',
+    gpa: 3.5, ielts: 6.5, achievements: ['research', 'stem'],
+    budget: 18000, deadline: '2026-03-15', checked: '2025-11-20',
+    official_url: 'https://ethz.ch/',
+    cover_image: 'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&q=80&auto=format&fit=crop',
+    strengths: ['Kỹ thuật hàng đầu', 'Học phí thấp', 'Nghiên cứu mạnh'],
+  },
+];
+
+const COURSES_DATA = [
+  {
+    id: 'email',
+    title: 'Viết email xin học bổng chuyên nghiệp',
+    topic: 'email', topicLabel: 'Email & Giao tiếp',
+    readTime: '5 phút', icon: '✉️',
+    cover_image: 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=800&q=80&auto=format&fit=crop',
+    summary: 'Cấu trúc email chuẩn, giọng điệu lịch sự và cách hỏi thông tin học bổng.',
+    content: `<p>Một email xin học bổng chuyên nghiệp cần ngắn gọn, rõ ràng và thể hiện sự tôn trọng.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Cấu trúc chuẩn</h4>
+      <ol class="list-decimal pl-5 space-y-1">
+        <li><b>Tiêu đề:</b> [Học bổng] - [Họ tên] - [Ngành/Trường]</li>
+        <li><b>Mở đầu:</b> Giới thiệu bản thân trong 2 câu.</li>
+        <li><b>Thân bài:</b> Lý do bạn phù hợp (thành tích, mục tiêu).</li>
+        <li><b>Kết bài:</b> Cảm ơn và đề nghị bước tiếp theo.</li>
+      </ol>
+      <h4 class="font-bold t-ink mt-4 mb-2">Lưu ý</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Không gửi email chung chung cho nhiều trường.</li>
+        <li>Kiểm tra chính tả và tên người nhận.</li>
+        <li>Đính kèm CV nếu được yêu cầu.</li>
+      </ul>`,
+    template: `Kính gửi [Tên người nhận],
+
+Tôi là [Họ tên], hiện là học sinh/sinh viên ngành [Ngành] tại [Trường]. Tôi rất quan tâm đến học bổng [Tên học bổng] cho năm học [Năm].
+
+Trong quá trình học, tôi đã [thành tích 1] và [thành tích 2]. Tôi tin rằng những trải nghiệm này phù hợp với tiêu chí của học bổng.
+
+Tôi xin gửi kèm hồ sơ và rất mong nhận được phản hồi từ Quý trường.
+
+Trân trọng,
+[Họ tên]
+[Email] | [Số điện thoại]`,
+    hasDraft: true,
+  },
+  {
+    id: 'essay',
+    title: 'Dàn ý bài luận cá nhân',
+    topic: 'essay', topicLabel: 'Viết luận',
+    readTime: '6 phút', icon: '📝',
+    cover_image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80&auto=format&fit=crop',
+    summary: 'Cấu trúc 5 đoạn giúp bài luận của bạn chân thật và gây ấn tượng.',
+    content: `<p>Bài luận cá nhân là nơi bạn kể câu chuyện của mình — hãy chân thật và cụ thể.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Dàn ý 5 đoạn</h4>
+      <ol class="list-decimal pl-5 space-y-1">
+        <li><b>Mở bài:</b> Một khoảnh khắc hoặc câu hỏi gây tò mò.</li>
+        <li><b>Bối cảnh:</b> Bạn là ai, xuất phát điểm nào.</li>
+        <li><b>Bước ngoặt:</b> Sự kiện thay đổi cách bạn nhìn nhận.</li>
+        <li><b>Trưởng thành:</b> Bạn học được gì, thay đổi ra sao.</li>
+        <li><b>Kết:</b> Mục tiêu tương lai và lý do chọn trường.</li>
+      </ol>`,
+    template: `Mở bài: [Khoảnh khắc/câu hỏi gây ấn tượng]
+Bối cảnh: [Giới thiệu bản thân, hoàn cảnh]
+Bước ngoặt: [Sự kiện/thử thách]
+Trưởng thành: [Bài học, thay đổi]
+Kết: [Mục tiêu + lý do chọn trường/học bổng]`,
+    hasDraft: true,
+  },
+  {
+    id: 'profile',
+    title: 'Thư giới thiệu ấn tượng',
+    topic: 'profile', topicLabel: 'Hồ sơ & Phỏng vấn',
+    readTime: '4 phút', icon: '📨',
+    cover_image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&q=80&auto=format&fit=crop',
+    summary: 'Chuẩn bị gì để người viết thư giới thiệu dễ dàng khen bạn.',
+    content: `<p>Thư giới thiệu là lời xác nhận từ người thầy/cô hoặc lãnh đạo. Hãy chuẩn bị để người viết dễ dàng khen bạn.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Chuẩn bị gì?</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Danh sách thành tích, dự án, vai trò.</li>
+        <li>Bản nháp bài luận và CV.</li>
+        <li>Thông tin học bổng và tiêu chí.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Mẹo hay</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Chọn người thực sự hiểu bạn.</li>
+        <li>Gửi trước 2-3 tuần.</li>
+        <li>Cảm ơn sau khi hoàn tất.</li>
+      </ul>`,
+    template: null,
+    hasDraft: false,
+  },
+  {
+    id: 'language',
+    title: 'Lộ trình ngoại ngữ 6 tháng',
+    topic: 'language', topicLabel: 'Ngoại ngữ',
+    readTime: '5 phút', icon: '🗣️',
+    cover_image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80&auto=format&fit=crop',
+    summary: 'Kế hoạch 6 tháng để đạt IELTS 6.5-7.0 từ nền tảng 5.5-6.0.',
+    content: `<p>Lộ trình 6 tháng để đạt IELTS 6.5-7.0 từ nền tảng 5.5-6.0.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Tháng 1-2: Nền tảng</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Học ngữ pháp cơ bản, từ vựng theo chủ đề.</li>
+        <li>Luyện nghe 30 phút/ngày.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Tháng 3-4: Kỹ năng</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Luyện viết task 1 &amp; 2, nói theo chủ đề.</li>
+        <li>Làm đề đọc hiểu có giới hạn thời gian.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Tháng 5-6: Luyện đề</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Làm full test 2 lần/tuần.</li>
+        <li>Chữa lỗi kỹ, ghi chú từ vựng mới.</li>
+      </ul>`,
+    template: null,
+    hasDraft: false,
+  },
+];
+
+const TIPS_DATA = [
+  {
+    id: 'major',
+    title: 'Chọn ngành đúng',
+    excerpt: 'Cách xác định ngành học phù hợp với sở trường và mục tiêu nghề nghiệp.',
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80&auto=format&fit=crop',
+    content: `<p>Chọn ngành là một trong những quyết định quan trọng nhất của hành trình du học. Đừng chỉ chạy theo xu hướng — hãy bắt đầu từ chính bạn.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">4 nguyên tắc chọn ngành</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Sở thích:</b> Bạn thực sự tò mò về lĩnh vực nào?</li>
+        <li><b>Năng lực:</b> Bạn có nền tảng và thế mạnh gì?</li>
+        <li><b>Thị trường:</b> Ngành đó có nhu cầu việc làm ra sao?</li>
+        <li><b>Giá trị:</b> Công việc đó có phù hợp với điều bạn coi trọng?</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Gợi ý thực tế</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Thử làm dự án nhỏ liên quan ngành bạn quan tâm trước khi nộp hồ sơ.</li>
+        <li>Trò chuyện với sinh viên hoặc người làm trong ngành để hiểu rõ hơn.</li>
+        <li>Chọn ngành rộng ở bậc đại học, chuyên sâu dần ở bậc sau.</li>
+      </ul>`,
+  },
+  {
+    id: 'waivers',
+    title: 'Đọc điều kiện miễn giảm',
+    excerpt: 'Hiểu rõ các điều kiện miễn giảm học phí và cách tận dụng tối đa.',
+    image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80&auto=format&fit=crop',
+    content: `<p>Nhiều trường có điều kiện miễn giảm học phí hoặc hỗ trợ tài chính mà bạn có thể bỏ lỡ nếu không đọc kỹ thông tin tuyển sinh.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Các loại miễn giảm thường gặp</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Merit-based:</b> Dựa trên thành tích học tập, giải thưởng, hoạt động ngoại khóa.</li>
+        <li><b>Need-based:</b> Dựa trên hoàn cảnh tài chính gia đình.</li>
+        <li><b>Miễn giảm theo ngành:</b> Một số ngành có ưu đãi học phí riêng.</li>
+        <li><b>Miễn giảm cho sinh viên quốc tế:</b> Có hạn mức riêng, thường cạnh tranh cao.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Giấy tờ cần chuẩn bị</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Bảng điểm và chứng chỉ ngoại ngữ.</li>
+        <li>Thư giới thiệu và bài luận.</li>
+        <li>Chứng minh tài chính (nếu need-based).</li>
+        <li>Các thành tích đã đạt được.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Lưu ý quan trọng</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Kiểm tra hạn nộp — thường sớm hơn học kỳ 3-6 tháng.</li>
+        <li>Gửi đủ giấy tờ, không bỏ sót trang nào.</li>
+        <li>Một số trường xét tự động, không cần nộp đơn riêng.</li>
+      </ul>`,
+  },
+  {
+    id: 'prepare',
+    title: 'Chuẩn bị hồ sơ sớm',
+    excerpt: 'Lên kế hoạch hồ sơ từ 12-18 tháng để tăng cơ hội trúng tuyển.',
+    image: 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=800&q=80&auto=format&fit=crop',
+    content: `<p>Hồ sơ du học cần nhiều thời gian chuẩn bị. Bắt đầu sớm 12-18 tháng giúp bạn có thời gian nâng điểm, luyện ngoại ngữ và hoàn thiện bài luận.</p>
+      <h4 class="font-bold t-ink mt-4 mb-2">Lộ trình 18 tháng</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><b>Tháng 1-6:</b> Tìm hiểu trường, ngành, học bổng. Luyện ngoại ngữ.</li>
+        <li><b>Tháng 7-10:</b> Thi chứng chỉ (IELTS/SAT/...). Làm hoạt động ngoại khóa.</li>
+        <li><b>Tháng 11-14:</b> Viết bài luận, xin thư giới thiệu. Chuẩn bị CV.</li>
+        <li><b>Tháng 15-18:</b> Nộp hồ sơ, theo dõi kết quả, chuẩn bị visa.</li>
+      </ul>
+      <h4 class="font-bold t-ink mt-4 mb-2">Việc cần làm ngay</h4>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Lập danh sách 8-10 trường mục tiêu (an toàn, vừa sức, mơ ước).</li>
+        <li>Ghi chú hạn nộp và điều kiện từng trường.</li>
+        <li>Bắt đầu viết nháp bài luận càng sớm càng tốt.</li>
+      </ul>`,
+  },
+];
+
+const ACH_LABELS = {
+  research: 'Nghiên cứu khoa học',
+  olympiad: 'Olympic/Học sinh giỏi',
+  leadership: 'Lãnh đạo & CLB',
+  community: 'Tình nguyện & Cộng đồng',
+  stem: 'STEM & Sáng chế',
+  arts: 'Nghệ thuật & Thể thao',
+};
+
+const DEGREE_LABELS = {
+  highschool: 'Cấp 3 (THPT)',
+  undergrad: 'Đại học',
+  prep: 'Dự bị',
+  master: 'Thạc sĩ',
+};
+
+const EXPLORE_LABELS = {
+  highschool: 'Cấp 3 (THPT)',
+  undergrad: 'Đại học & Dự bị',
+  master: 'Sau đại học',
+  cheap: 'Ít tốn kém',
+  accessible: 'Dễ tiếp cận hồ sơ sớm',
+  stem: 'Định hướng STEM',
+};
+
+/* =====================================================================
+   2. SECURITY & STORAGE
+   ===================================================================== */
+
+const mem = {};
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem('sp_' + key);
+      if (raw !== null) return JSON.parse(raw);
+    } catch (e) { /* ignore */ }
+    return key in mem ? mem[key] : fallback;
+  },
+  set(key, val) {
+    mem[key] = val;
+    try { localStorage.setItem('sp_' + key, JSON.stringify(val)); } catch (e) { /* ignore */ }
+  }
+};
+
+function escapeHTML(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isSafeHttpsUrl(url) {
+  if (typeof url !== 'string') return false;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:';
+  } catch (e) { return false; }
+}
+
+function safeUrl(url) {
+  return isSafeHttpsUrl(url) ? url : '#';
+}
+
+/* =====================================================================
+   3. MATCHING
+   ===================================================================== */
+
+function computeMatch(profile, s) {
+  const gpaRatio = Math.min(1, profile.gpa / s.gpa);
+  const gpaScore = gpaRatio * 30;
+
+  const ieltsRatio = Math.min(1, profile.ielts / s.ielts);
+  const ieltsScore = ieltsRatio * 25;
+
+  const overlap = s.achievements.filter(a => profile.achievements.includes(a)).length;
+  const achScore = s.achievements.length ? (overlap / s.achievements.length) * 15 : 15;
+
+  const regionScore = (profile.region === 'any' || profile.region === s.region) ? 15 : 0;
+
+  const budgetScore = 15 * Math.min(1, profile.budget / s.budget);
+
+  const score = Math.round(gpaScore + ieltsScore + achScore + regionScore + budgetScore);
+  return {
+    score: Math.min(100, Math.max(0, score)),
+    affordable: profile.budget >= s.budget,
+    overlap,
+  };
+}
+
+function getStatus(m, profile, s) {
+  if (!m.affordable) return 'over';
+  if (m.score >= 78) return 'high';
+  return 'needs';
+}
+
+function getNearMiss(profile, s) {
+  if (!profile) return '';
+  const parts = [];
+  if (profile.gpa < s.gpa) parts.push('GPA cần +' + (s.gpa - profile.gpa).toFixed(1));
+  if (profile.ielts < s.ielts) parts.push('IELTS cần +' + (s.ielts - profile.ielts).toFixed(1));
+  const missing = s.achievements.filter(a => !profile.achievements.includes(a));
+  if (missing.length) parts.push('bổ sung ' + missing.map(a => ACH_LABELS[a]).join(', '));
+  if (!parts.length) return 'Chỉ cần hoàn thiện hồ sơ để đạt Khớp cao.';
+  return 'Cần bù: ' + parts.join(' · ');
+}
+
+/* =====================================================================
+   4. CHATBOT
+   ===================================================================== */
+
+const CHAT_CHIPS = [
+  'Học bổng nào phù hợp với tôi?',
+  'IELTS cần bao nhiêu?',
+  'Cách viết email xin học bổng?',
+  'Hạn nộp sắp tới?',
+];
+
+function getBotReply(msg) {
+  const m = msg.toLowerCase();
+
+  if (m.includes('phù hợp') || m.includes('nên chọn') || m.includes('học bổng nào')) {
+    if (state.results.length) {
+      const top = state.results.slice().sort((a, b) => b.match - a.match).slice(0, 3);
+      return 'Dựa trên hồ sơ của bạn, top 3 trường phù hợp:\n' +
+        top.map(s => '• ' + s.school + ' (' + s.country + ') - ' + s.scholarship + ' - ' + s.match + '%').join('\n');
+    }
+    return 'Bạn hãy điền hồ sơ ở tab "Tìm học bổng" để tôi gợi ý trường phù hợp nhé.';
+  }
+
+  if (m.includes('ielts') || m.includes('toefl') || m.includes('ngoại ngữ') || m.includes('tiếng anh')) {
+    const minIelts = Math.min(...SCHOLARSHIPS_DATA.map(s => s.ielts));
+    return 'Đa số học bổng yêu cầu IELTS từ ' + minIelts + ' trở lên, top trường cần 7.0+. Bạn xem bài "Lộ trình ngoại ngữ 6 tháng" trong tab Cẩm nang nhé.';
+  }
+
+  if (m.includes('email') || m.includes('thư')) {
+    return 'Bài "Viết email xin học bổng chuyên nghiệp" có mẫu email và kho nháp tự lưu. Bạn mở tab Cẩm nang để xem chi tiết.';
+  }
+
+  if (m.includes('luận') || m.includes('essay')) {
+    return 'Bài "Dàn ý bài luận cá nhân" hướng dẫn cấu trúc 5 đoạn và có mẫu dàn ý. Bạn xem trong tab Cẩm nang.';
+  }
+
+  if (m.includes('hạn') || m.includes('deadline') || m.includes('sắp tới')) {
+    const upcoming = SCHOLARSHIPS_DATA.slice().sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 3);
+    return 'Hạn nộp gần nhất:\n' + upcoming.map(s => '• ' + s.school + ': ' + formatDate(s.deadline)).join('\n');
+  }
+
+  if (m.includes('gpa')) {
+    return 'GPA là yếu tố quan trọng. Đa số học bổng yêu cầu GPA 3.2-3.8. Bạn có thể cải thiện bằng cách tập trung môn chuyên ngành và ghi chú điểm mạnh trong hồ sơ.';
+  }
+
+  if (m.includes('cấp 3') || m.includes('thpt') || m.includes('high school')) {
+    const list = SCHOLARSHIPS_DATA.filter(s => s.degree === 'highschool');
+    return 'Học bổng cấp 3 (THPT):\n' + list.map(s => '• ' + s.school + ' (' + s.country + ') - ' + s.scholarship).join('\n');
+  }
+
+  if (m.includes('mỹ') || m.includes('usa')) {
+    const list = SCHOLARSHIPS_DATA.filter(s => s.region === 'usa');
+    return 'Học bổng tại Hoa Kỳ:\n' + list.map(s => '• ' + s.school + ' - ' + s.scholarship).join('\n');
+  }
+
+  if (m.includes('châu âu') || m.includes('eu') || m.includes('đức') || m.includes('hà lan')) {
+    const list = SCHOLARSHIPS_DATA.filter(s => s.region === 'eu');
+    return 'Học bổng tại Châu Âu:\n' + list.map(s => '• ' + s.school + ' - ' + s.scholarship).join('\n');
+  }
+
+  if (m.includes('châu á') || m.includes('asia') || m.includes('nhật') || m.includes('hàn') || m.includes('singapore')) {
+    const list = SCHOLARSHIPS_DATA.filter(s => s.region === 'asia');
+    return 'Học bổng tại Châu Á:\n' + list.map(s => '• ' + s.school + ' - ' + s.scholarship).join('\n');
+  }
+
+  if (m.includes('học bổng') || m.includes('scholarship')) {
+    return 'Hiện có 15 học bổng cho bậc Cấp 3, Đại học, Dự bị và Thạc sĩ tại Mỹ, Canada, Châu Âu, Úc và Châu Á. Bạn điền hồ sơ để xem mức độ phù hợp từng trường nhé.';
+  }
+
+  if (m.includes('ngân sách') || m.includes('chi phí') || m.includes('tiền')) {
+    return 'Ngân sách ảnh hưởng lớn đến kết quả. Bạn chọn mức ngân sách trong hồ sơ để tôi lọc trường vừa túi tiền.';
+  }
+
+  return 'Tôi có thể giúp bạn về: học bổng phù hợp, yêu cầu IELTS, cách viết email/luận, hạn nộp, hoặc khu vực du học. Bạn hỏi cụ thể nhé!';
+}
+
+function addChatMessage(role, text) {
+  const box = document.getElementById('chatMessages');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+  const bubble = document.createElement('div');
+  bubble.className = role === 'user' ? 'chat-bubble user' : 'chat-bubble bot';
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderChatChips() {
+  const el = document.getElementById('chatChips');
+  if (!el) return;
+  el.innerHTML = CHAT_CHIPS.map(c => '<button type="button" class="chat-chip" data-chip="' + escapeHTML(c) + '">' + escapeHTML(c) + '</button>').join('');
+  el.querySelectorAll('[data-chip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      input.value = btn.dataset.chip;
+      document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    });
+  });
+}
+
+function initChat() {
+  const fab = document.getElementById('chatFab');
+  const panel = document.getElementById('chatPanel');
+  const closeBtn = document.getElementById('chatClose');
+  const form = document.getElementById('chatForm');
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSend');
+
+  fab.addEventListener('click', () => {
+    const isHidden = panel.style.display === 'none';
+    panel.style.display = isHidden ? 'flex' : 'none';
+    if (isHidden) {
+      if (!state.chatInit) {
+        state.chatInit = true;
+        addChatMessage('bot', 'Xin chào! Tôi là trợ lý ScholPath. Hỏi tôi về học bổng, lộ trình hoặc cẩm nang nhé.');
+        renderChatChips();
+      }
+      setTimeout(() => input.focus(), 100);
+    }
+  });
+
+  closeBtn.addEventListener('click', () => { panel.style.display = 'none'; });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (state.chatCooldown) return;
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    addChatMessage('user', msg);
+    state.chatCooldown = true;
+    sendBtn.disabled = true;
+    setTimeout(() => {
+      addChatMessage('bot', getBotReply(msg));
+    }, 400);
+    setTimeout(() => {
+      state.chatCooldown = false;
+      sendBtn.disabled = false;
+    }, 2000);
+  });
+}
+
+function closeChat() {
+  const panel = document.getElementById('chatPanel');
+  if (panel) panel.style.display = 'none';
+}
+
+/* =====================================================================
+   5. UI RENDERING
+   ===================================================================== */
+
+const state = {
+  tab: 'find',
+  profile: null,
+  results: [],
+  filter: 'all',
+  saved: [],
+  pinnedId: null,
+  theme: 'light',
+  courseTopic: 'all',
+  chatInit: false,
+  chatCooldown: false,
+  exploreList: null,
+  exploreLabel: null,
+};
+
+const formState = {
+  degree: null,
+  gpa: null,
+  ielts: null,
+  achievements: [],
+  region: null,
+  budget: null,
+};
+
+function initForm() {
+  document.querySelectorAll('[data-group]').forEach(group => {
+    const groupName = group.dataset.group;
+    const multi = group.dataset.multi === 'true';
+    group.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      const val = chip.dataset.value;
+      if (multi) {
+        const idx = formState[groupName].indexOf(val);
+        if (idx > -1) formState[groupName].splice(idx, 1);
+        else formState[groupName].push(val);
+      } else {
+        formState[groupName] = val;
+      }
+      syncFormChips();
+    });
+  });
+}
+
+function syncFormChips() {
+  document.querySelectorAll('[data-group]').forEach(group => {
+    const groupName = group.dataset.group;
+    const multi = group.dataset.multi === 'true';
+    group.querySelectorAll('.chip').forEach(chip => {
+      const val = chip.dataset.value;
+      const active = multi ? formState[groupName].includes(val) : formState[groupName] === val;
+      chip.classList.toggle('active', active);
+    });
+  });
+}
+
+function fillSample() {
+  formState.degree = 'undergrad';
+  formState.gpa = '3.4';
+  formState.ielts = '6.5';
+  formState.achievements = ['leadership', 'community'];
+  formState.region = 'any';
+  formState.budget = '35000';
+  syncFormChips();
+  toast('Đã điền hồ sơ mẫu');
+}
+
+function resetForm() {
+  formState.degree = null;
+  formState.gpa = null;
+  formState.ielts = null;
+  formState.achievements = [];
+  formState.region = null;
+  formState.budget = null;
+  syncFormChips();
+  const rs = document.getElementById('resultsSection');
+  if (rs) rs.classList.add('hidden');
+  state.results = [];
+  state.profile = null;
+  state.exploreList = null;
+  state.exploreLabel = null;
+  store.set('profile', null);
+  toast('Đã đặt lại hồ sơ');
+}
+
+function getProfile() {
+  return {
+    degree: formState.degree,
+    gpa: parseFloat(formState.gpa),
+    ielts: parseFloat(formState.ielts),
+    achievements: [...formState.achievements],
+    region: formState.region,
+    budget: parseFloat(formState.budget),
+  };
+}
+
+function validateForm() {
+  return !!(formState.degree && formState.gpa && formState.ielts && formState.region && formState.budget);
+}
+
+function onCompute() {
+  if (!validateForm()) {
+    toast('Vui lòng chọn đủ thông tin hồ sơ');
+    return;
+  }
+  const profile = getProfile();
+  state.profile = profile;
+  store.set('profile', profile);
+
+  state.results = SCHOLARSHIPS_DATA
+    .filter(s => s.degree === profile.degree)
+    .map(s => {
+      const m = computeMatch(profile, s);
+      return {
+        ...s,
+        match: m.score,
+        affordable: m.affordable,
+        overlap: m.overlap,
+        status: getStatus(m, profile, s),
+      };
+    });
+
+  state.exploreList = null;
+  state.exploreLabel = null;
+  state.filter = 'all';
+
+  completeQuest('profile');
+  renderResults();
+  const rs = document.getElementById('resultsSection');
+  if (rs) rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderResults() {
+  const section = document.getElementById('resultsSection');
+  if (!section) return;
+  section.classList.remove('hidden');
+
+  const hasProfile = !!state.profile;
+
+  const roadmapWrap = document.getElementById('roadmapWrap');
+  if (roadmapWrap) {
+    roadmapWrap.style.display = hasProfile ? '' : 'none';
+    if (hasProfile) renderRoadmap();
+  }
+
+  const exploreBanner = document.getElementById('exploreBanner');
+  if (exploreBanner) {
+    if (state.exploreList) {
+      exploreBanner.style.display = 'flex';
+      const lbl = document.getElementById('exploreLabel');
+      if (lbl) lbl.textContent = state.exploreLabel || '';
+    } else {
+      exploreBanner.style.display = 'none';
+    }
+  }
+
+  const filterWrap = document.getElementById('filterWrap');
+  if (filterWrap) {
+    filterWrap.style.display = hasProfile ? '' : 'none';
+    if (hasProfile) renderFilters();
+  }
+
+  renderSchoolGrid();
+}
+
+function renderRoadmap() {
+  const p = state.profile;
+  const el = document.getElementById('roadmap');
+  if (!el || !p) return;
+
+  const steps = [];
+
+  let step1Desc = 'Duy trì GPA và củng cố nền tảng học thuật.';
+  if (p.ielts < 7.0) {
+    step1Desc = 'Nâng IELTS từ ' + p.ielts + ' lên 7.0+ (mục tiêu +' + (7.0 - p.ielts).toFixed(1) + ').';
+  }
+  steps.push({ title: 'Củng cố nền tảng', desc: step1Desc, time: '1-2 tháng', course: 'language' });
+
+  steps.push({ title: 'Xây hồ sơ & kỹ năng', desc: 'Hoàn thiện email, bài luận cá nhân và thư giới thiệu.', time: '3-4 tháng', course: 'essay' });
+
+  const upcoming = state.results
+    .filter(s => s.status !== 'over')
+    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))[0];
+  const step3Desc = upcoming
+    ? 'Ưu tiên nộp ' + upcoming.school + ' trước ' + formatDate(upcoming.deadline) + '.'
+    : 'Chọn trường mục tiêu và nộp hồ sơ đúng hạn.';
+  steps.push({ title: 'Nộp hồ sơ', desc: step3Desc, time: '5-6 tháng', course: 'email' });
+
+  el.innerHTML = steps.map((st, i) => `
+    <div class="card p-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:var(--primary);">${i + 1}</span>
+        <span class="text-[10px] font-semibold t-muted uppercase tracking-wider">${st.time}</span>
+      </div>
+      <h4 class="text-sm font-bold t-ink mb-1">${escapeHTML(st.title)}</h4>
+      <p class="text-xs t-muted leading-relaxed">${escapeHTML(st.desc)}</p>
+      <button data-course="${st.course}" class="mt-3 text-xs font-semibold t-teal hover:underline">Xem bài học →</button>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('[data-course]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = COURSES_DATA.find(x => x.id === btn.dataset.course);
+      if (c) openCourseModal(c.id);
+    });
+  });
+}
+
+function renderFilters() {
+  const filters = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'high', label: 'Khớp cao' },
+    { id: 'needs', label: 'Cần bù' },
+    { id: 'over', label: 'Vượt ngân sách' },
+  ];
+  const el = document.getElementById('filterPills');
+  if (!el) return;
+  el.innerHTML = filters.map(f =>
+    '<button class="chip ' + (state.filter === f.id ? 'active' : '') + '" data-filter="' + f.id + '">' + f.label + '</button>'
+  ).join('');
+  el.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter;
+      renderFilters();
+      renderSchoolGrid();
+    });
+  });
+}
+
+function renderSchoolGrid() {
+  const grid = document.getElementById('schoolGrid');
+  if (!grid) return;
+
+  let list;
+  if (state.exploreList) {
+    list = state.exploreList.map(s => {
+      if (state.profile) {
+        const m = computeMatch(state.profile, s);
+        return {
+          ...s,
+          match: m.score,
+          affordable: m.affordable,
+          overlap: m.overlap,
+          status: getStatus(m, state.profile, s),
+        };
+      }
+      return { ...s, match: null, affordable: true, overlap: 0, status: null };
+    });
+    if (state.filter !== 'all' && state.profile) {
+      list = list.filter(s => s.status === state.filter);
+    }
+  } else {
+    list = state.results;
+    if (state.filter !== 'all') {
+      list = list.filter(s => s.status === state.filter);
+    }
+  }
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="col-span-full text-center py-12 t-muted">Không có trường phù hợp với bộ lọc này.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(s => renderSchoolCard(s)).join('');
+
+  grid.querySelectorAll('[data-save]').forEach(btn => {
+    btn.addEventListener('click', () => toggleSave(btn.dataset.save));
+  });
+
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.ring-fg').forEach(el => {
+      const score = parseFloat(el.dataset.score);
+      if (!isNaN(score)) el.style.strokeDashoffset = 100 - score;
+    });
+  });
+}
+
+function renderSchoolCard(s) {
+  const isSaved = state.saved.includes(s.id);
+  const hasMatch = s.match !== null && s.match !== undefined;
+  const safeLink = isSafeHttpsUrl(s.official_url) ? s.official_url : null;
+
+  let statusBadge = '';
+  let matchRing = '';
+
+  if (hasMatch) {
+    const statusColor = s.status === 'high' ? 'var(--teal)' : s.status === 'needs' ? 'var(--amber)' : 'var(--text-muted)';
+    const statusLabel = s.status === 'high' ? 'Khớp cao' : s.status === 'needs' ? 'Cần bù' : 'Vượt ngân sách';
+    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${statusColor};">${statusLabel}</span>`;
+
+    matchRing = `
+      <div class="relative shrink-0">
+        <svg viewBox="0 0 36 36" class="w-16 h-16 -rotate-90">
+          <circle class="ring-bg" cx="18" cy="18" r="15.9" />
+          <circle class="ring-fg" cx="18" cy="18" r="15.9" data-score="${s.match}" stroke-dasharray="100" stroke-dashoffset="100" style="stroke:${statusColor}" />
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <span class="text-sm font-extrabold tabular-nums t-ink">${s.match}%</span>
+        </div>
+      </div>
+    `;
+  } else {
+    const degLabel = DEGREE_LABELS[s.degree] || '';
+    if (degLabel) {
+      statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:rgba(15,23,42,0.55);">${escapeHTML(degLabel)}</span>`;
+    }
+  }
+
+  const nearMiss = hasMatch && s.status === 'needs' ? getNearMiss(state.profile, s) : null;
+  const overGap = hasMatch && s.status === 'over' && state.profile
+    ? 'Vượt ngân sách ~$' + Math.round((s.budget - state.profile.budget) / 1000) + 'k/năm'
+    : null;
+
+  const openLinkBtn = safeLink
+    ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary text-xs px-3 py-2">Mở trang trường</a>`
+    : `<span class="btn text-xs px-3 py-2" style="opacity:.5;cursor:not-allowed;">Link không khả dụng</span>`;
+
+  return `
+  <article class="card overflow-hidden flex flex-col">
+    <div class="relative aspect-[16/10] overflow-hidden img-wrap">
+      <img src="${escapeHTML(s.cover_image || '')}" alt="${escapeHTML(s.school)}" class="w-full h-full object-cover" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+      <div class="img-fallback-icon">🏛️</div>
+      <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(10,16,32,0.82) 0%, rgba(10,16,32,0.35) 45%, transparent 75%);"></div>
+      <div class="absolute top-3 left-3">${statusBadge}</div>
+      <div class="absolute bottom-3 left-3 right-3">
+        <div class="flex items-center gap-1.5 mb-1">
+          <span class="text-base">${s.flag}</span>
+          <span class="text-[11px] font-medium text-white/85">${escapeHTML(s.country)}</span>
+        </div>
+        <h3 class="text-base font-bold text-white tracking-tight leading-tight">${escapeHTML(s.school)}</h3>
+        <p class="text-xs text-white/80 truncate">${escapeHTML(s.scholarship)}</p>
+      </div>
+    </div>
+
+    <div class="p-5 flex flex-col gap-3 flex-1">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5 flex-1">
+          ${s.strengths.slice(0, 3).map(st => '<span class="text-[11px] px-2 py-1 rounded-lg font-medium" style="background:var(--teal-soft); color:var(--teal);">✓ ' + escapeHTML(st) + '</span>').join('')}
+        </div>
+        ${matchRing}
+      </div>
+
+      ${nearMiss ? '<div class="text-xs px-3 py-2 rounded-lg" style="background:var(--amber-soft); color:var(--amber);">⚠️ ' + escapeHTML(nearMiss) + '</div>' : ''}
+      ${overGap ? '<div class="text-xs px-3 py-2 rounded-lg" style="background:var(--amber-soft); color:var(--amber);">💰 ' + escapeHTML(overGap) + '</div>' : ''}
+
+      <div class="flex items-center justify-between gap-2 pt-3 mt-auto border-t" style="border-color:var(--border);">
+        <div class="text-[11px] t-muted leading-tight">
+          <div>Hạn: <b class="t-ink">${formatDate(s.deadline)}</b></div>
+          <div>Kiểm tra: ${formatDate(s.checked)}</div>
+        </div>
+      </div>
+      <div class="flex gap-1.5">
+        ${openLinkBtn}
+        <button data-save="${s.id}" class="btn text-xs px-3 py-2 ${isSaved ? 'btn-saved' : ''}">${isSaved ? '♥ Đã lưu' : '♡ Lưu'}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function toggleSave(id) {
+  const idx = state.saved.indexOf(id);
+  if (idx > -1) {
+    state.saved.splice(idx, 1);
+    if (state.pinnedId === id) {
+      state.pinnedId = null;
+      store.set('pinned', null);
+    }
+  } else {
+    state.saved.push(id);
+    completeQuest('save');
+  }
+  store.set('saved', state.saved);
+  updateSavedUI();
+}
+
+function updateSavedUI() {
+  document.querySelectorAll('[data-saved-count]').forEach(el => {
+    el.textContent = state.saved.length;
+  });
+
+  document.querySelectorAll('[data-save]').forEach(btn => {
+    const isSaved = state.saved.includes(btn.dataset.save);
+    btn.classList.toggle('btn-saved', isSaved);
+    btn.textContent = isSaved ? '♥ Đã lưu' : '♡ Lưu';
+  });
+
+  renderSaved();
+  renderNorthStar();
+}
+
+function renderSaved() {
+  const container = document.getElementById('savedList');
+  const empty = document.getElementById('savedEmpty');
+  if (!container || !empty) return;
+
+  const savedSchools = state.saved
+    .map(id => SCHOLARSHIPS_DATA.find(s => s.id === id))
+    .filter(Boolean);
+
+  if (!savedSchools.length) {
+    container.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  container.innerHTML = savedSchools.map(s => {
+    const isPinned = state.pinnedId === s.id;
+    let match = null;
+    if (state.profile) match = computeMatch(state.profile, s).score;
+
+    const safeLink = isSafeHttpsUrl(s.official_url) ? s.official_url : null;
+    const openLinkBtn = safeLink
+      ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn text-xs px-3 py-2">Mở trang trường</a>`
+      : `<span class="btn text-xs px-3 py-2" style="opacity:.5;cursor:not-allowed;">Link không khả dụng</span>`;
+
+    return `
+    <article class="card overflow-hidden flex flex-col">
+      <div class="relative aspect-[16/10] overflow-hidden img-wrap">
+        <img src="${escapeHTML(s.cover_image || '')}" alt="${escapeHTML(s.school)}" class="w-full h-full object-cover" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+        <div class="img-fallback-icon">🏛️</div>
+        <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(10,16,32,0.82) 0%, rgba(10,16,32,0.35) 45%, transparent 75%);"></div>
+        <div class="absolute top-3 left-3 flex gap-1.5">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:rgba(15,23,42,0.55);">${escapeHTML(DEGREE_LABELS[s.degree] || '')}</span>
+          ${isPinned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--amber-soft); color:var(--amber);">⭐ Mục tiêu</span>' : ''}
+        </div>
+        <div class="absolute bottom-3 left-3 right-3">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="text-base">${s.flag}</span>
+            <span class="text-[11px] font-medium text-white/85">${escapeHTML(s.country)}</span>
+          </div>
+          <h3 class="text-base font-bold text-white tracking-tight leading-tight">${escapeHTML(s.school)}</h3>
+          <p class="text-xs text-white/80 truncate">${escapeHTML(s.scholarship)}</p>
+        </div>
+      </div>
+      <div class="p-5 flex flex-col gap-3 flex-1">
+        <div class="flex items-center justify-between">
+          <div class="text-xs t-muted">Hạn: <b class="t-ink">${formatDate(s.deadline)}</b></div>
+          ${match !== null ? '<span class="text-sm font-extrabold tabular-nums t-teal">' + match + '%</span>' : ''}
+        </div>
+        <div class="flex gap-1.5 flex-wrap mt-auto">
+          <button data-pin="${s.id}" class="btn text-xs px-3 py-2 ${isPinned ? 'btn-saved' : ''}">${isPinned ? 'Bỏ ghim' : '⭐ Ghim mục tiêu'}</button>
+          ${openLinkBtn}
+          <button data-remove="${s.id}" class="btn text-xs px-3 py-2">Xóa</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  container.querySelectorAll('[data-pin]').forEach(btn => {
+    btn.addEventListener('click', () => togglePin(btn.dataset.pin));
+  });
+  container.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => toggleSave(btn.dataset.remove));
+  });
+}
+
+function togglePin(id) {
+  if (state.pinnedId === id) state.pinnedId = null;
+  else state.pinnedId = id;
+  store.set('pinned', state.pinnedId);
+  renderSaved();
+  renderNorthStar();
+}
+
+function renderNorthStar() {
+  const el = document.getElementById('northStar');
+  if (!el) return;
+  if (!state.pinnedId) {
+    el.classList.add('hidden');
+    el.innerHTML = '';
+    return;
+  }
+  const s = SCHOLARSHIPS_DATA.find(x => x.id === state.pinnedId);
+  if (!s) {
+    el.classList.add('hidden');
+    return;
+  }
+  let match = 0;
+  if (state.profile) match = computeMatch(state.profile, s).score;
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    <div class="glass rounded-2xl px-4 py-3 flex items-center gap-3 sm:gap-4">
+      <span class="text-xl">⭐</span>
+      <div class="min-w-0 flex-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider t-amber">Mục tiêu số 1</p>
+        <p class="text-sm font-bold t-ink truncate">${escapeHTML(s.school)} · ${escapeHTML(s.scholarship)}</p>
+      </div>
+      <div class="hidden sm:block w-32 progress-track">
+        <div class="progress-fill" style="width:${match}%"></div>
+      </div>
+      <span class="text-sm font-extrabold tabular-nums t-ink">${match}%</span>
+      <button id="unpinBtn" class="btn text-xs px-3 py-2">Bỏ ghim</button>
+    </div>
+  `;
+  const ub = document.getElementById('unpinBtn');
+  if (ub) ub.addEventListener('click', () => togglePin(s.id));
+}
+
+/* ===== EXPLORE SECTION ===== */
+
+function renderExploreSection() {
+  const el = document.getElementById('exploreContent');
+  if (!el) return;
+
+  const counts = {
+    highschool: SCHOLARSHIPS_DATA.filter(s => s.degree === 'highschool').length,
+    undergrad: SCHOLARSHIPS_DATA.filter(s => s.degree === 'undergrad' || s.degree === 'prep').length,
+    master: SCHOLARSHIPS_DATA.filter(s => s.degree === 'master').length,
+  };
+
+  el.innerHTML = `
+    <div class="mb-6">
+      <h3 class="text-sm font-bold t-ink mb-3">Chọn theo bậc</h3>
+      <div class="grid grid-cols-3 gap-3">
+        <button data-explore-degree="highschool" class="card p-4 text-center cursor-pointer">
+          <div class="text-3xl mb-1">🎓</div>
+          <div class="font-bold t-ink text-sm">Cấp 3</div>
+          <div class="text-[11px] t-muted mt-0.5">${counts.highschool} trường</div>
+        </button>
+        <button data-explore-degree="undergrad" class="card p-4 text-center cursor-pointer">
+          <div class="text-3xl mb-1">📚</div>
+          <div class="font-bold t-ink text-sm">Đại học</div>
+          <div class="text-[11px] t-muted mt-0.5">${counts.undergrad} trường</div>
+        </button>
+        <button data-explore-degree="master" class="card p-4 text-center cursor-pointer">
+          <div class="text-3xl mb-1">🎯</div>
+          <div class="font-bold t-ink text-sm">Sau đại học</div>
+          <div class="text-[11px] t-muted mt-0.5">${counts.master} trường</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="text-sm font-bold t-ink mb-3">Bộ sưu tập gợi ý</h3>
+      <div class="flex flex-wrap gap-2">
+        <button data-explore-collection="cheap" class="chip">💰 Ít tốn kém</button>
+        <button data-explore-collection="accessible" class="chip">✅ Dễ tiếp cận hồ sơ sớm</button>
+        <button data-explore-collection="stem" class="chip">🔬 Định hướng STEM</button>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-bold t-ink mb-3">Góc nhìn &amp; Mẹo thực tế</h3>
+      <div class="grid sm:grid-cols-3 gap-4">
+        ${TIPS_DATA.map(t => `
+          <button data-tip="${t.id}" class="card overflow-hidden text-left cursor-pointer group flex flex-col">
+            <div class="relative aspect-[16/10] overflow-hidden img-wrap">
+              <img src="${escapeHTML(t.image)}" alt="${escapeHTML(t.title)}" class="w-full h-full object-cover group-hover:scale-105" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+              <div class="img-fallback-icon">💡</div>
+              <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(10,16,32,0.55), transparent 60%);"></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h4 class="text-sm font-bold t-ink mb-1">${escapeHTML(t.title)}</h4>
+              <p class="text-xs t-muted leading-relaxed">${escapeHTML(t.excerpt)}</p>
+              <div class="mt-3 text-xs t-teal font-semibold">Đọc mẹo →</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll('[data-explore-degree]').forEach(btn => {
+    btn.addEventListener('click', () => exploreByDegree(btn.dataset.exploreDegree));
+  });
+  el.querySelectorAll('[data-explore-collection]').forEach(btn => {
+    btn.addEventListener('click', () => exploreByCollection(btn.dataset.exploreCollection));
+  });
+  el.querySelectorAll('[data-tip]').forEach(btn => {
+    btn.addEventListener('click', () => openTipModal(btn.dataset.tip));
+  });
+}
+
+function exploreByDegree(deg) {
+  let list;
+  if (deg === 'highschool') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.degree === 'highschool');
+  } else if (deg === 'undergrad') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.degree === 'undergrad' || s.degree === 'prep');
+  } else if (deg === 'master') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.degree === 'master');
+  } else {
+    list = [];
+  }
+  state.exploreList = list;
+  state.exploreLabel = EXPLORE_LABELS[deg] || deg;
+  state.filter = 'all';
+  renderResults();
+  const rs = document.getElementById('resultsSection');
+  if (rs) rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exploreByCollection(key) {
+  let list = [];
+  if (key === 'cheap') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.budget <= 25000);
+  } else if (key === 'accessible') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.gpa <= 3.4 && s.ielts <= 6.5);
+  } else if (key === 'stem') {
+    list = SCHOLARSHIPS_DATA.filter(s => s.achievements.includes('stem'));
+  }
+  state.exploreList = list;
+  state.exploreLabel = EXPLORE_LABELS[key] || key;
+  state.filter = 'all';
+  renderResults();
+  const rs = document.getElementById('resultsSection');
+  if (rs) rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearExplore() {
+  state.exploreList = null;
+  state.exploreLabel = null;
+  state.filter = 'all';
+  if (state.profile && state.results.length) {
+    renderResults();
+  } else {
+    const rs = document.getElementById('resultsSection');
+    if (rs) rs.classList.add('hidden');
+  }
+}
+
+function openTipModal(id) {
+  const tip = TIPS_DATA.find(t => t.id === id);
+  if (!tip) return;
+
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <h2 class="text-xl font-extrabold tracking-tight t-ink">${escapeHTML(tip.title)}</h2>
+        <p class="text-sm t-muted mt-1">${escapeHTML(tip.excerpt)}</p>
+      </div>
+      <button id="modalClose" class="btn px-3 py-2 text-sm">✕</button>
+    </div>
+    <div class="relative aspect-[16/9] rounded-xl overflow-hidden mb-4 img-wrap">
+      <img src="${escapeHTML(tip.image)}" alt="${escapeHTML(tip.title)}" class="w-full h-full object-cover" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+      <div class="img-fallback-icon">💡</div>
+    </div>
+    <div class="text-sm t-muted leading-relaxed space-y-1">
+      ${tip.content}
+    </div>
+  `;
+
+  document.getElementById('modalBackdrop').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+}
+
+/* ===== COURSES ===== */
+
+function renderCourseTopics() {
+  const topics = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'language', label: 'Ngoại ngữ' },
+    { id: 'email', label: 'Email & Giao tiếp' },
+    { id: 'essay', label: 'Viết luận' },
+    { id: 'profile', label: 'Hồ sơ & Phỏng vấn' },
+  ];
+  const el = document.getElementById('courseTopics');
+  if (!el) return;
+  el.innerHTML = topics.map(t =>
+    '<button class="chip ' + (state.courseTopic === t.id ? 'active' : '') + '" data-topic="' + t.id + '">' + t.label + '</button>'
+  ).join('');
+  el.querySelectorAll('[data-topic]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.courseTopic = btn.dataset.topic;
+      renderCourseTopics();
+      renderCourses();
+    });
+  });
+}
+
+function renderCourses() {
+  const grid = document.getElementById('courseGrid');
+  if (!grid) return;
+  const topic = state.courseTopic || 'all';
+  const list = COURSES_DATA.filter(c => topic === 'all' || c.topic === topic);
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="col-span-full text-center py-12 t-muted">Chưa có bài học nào cho chủ đề này.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(c => `
+    <article class="card overflow-hidden flex flex-col cursor-pointer group" data-course-card="${c.id}">
+      <div class="relative aspect-[16/10] overflow-hidden img-wrap">
+        <img src="${escapeHTML(c.cover_image || '')}" alt="${escapeHTML(c.title)}" class="w-full h-full object-cover group-hover:scale-105" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+        <div class="img-fallback-icon">📘</div>
+        <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(10,16,32,0.65), transparent 55%);"></div>
+        <div class="absolute top-3 left-3">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:rgba(15,23,42,0.55);">${escapeHTML(c.topicLabel)}</span>
+        </div>
+        <div class="absolute bottom-3 left-3">
+          <span class="text-2xl">${c.icon}</span>
+        </div>
+      </div>
+      <div class="p-5 flex flex-col gap-2 flex-1">
+        <h3 class="text-base font-bold t-ink tracking-tight">${escapeHTML(c.title)}</h3>
+        <p class="text-sm t-muted leading-relaxed flex-1">${escapeHTML(c.summary)}</p>
+        <div class="flex items-center justify-between text-xs t-muted pt-2 border-t" style="border-color:var(--border);">
+          <span>${escapeHTML(c.readTime)}</span>
+          <span class="t-teal font-semibold">Đọc bài →</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('[data-course-card]').forEach(card => {
+    card.addEventListener('click', () => openCourseModal(card.dataset.courseCard));
+  });
+}
+
+function openCourseModal(id) {
+  const c = COURSES_DATA.find(x => x.id === id);
+  if (!c) return;
+  completeQuest('learn');
+
+  const content = document.getElementById('modalContent');
+  let html = `
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-2xl">${c.icon}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--teal-soft); color:var(--teal);">${escapeHTML(c.topicLabel)}</span>
+        </div>
+        <h2 class="text-xl font-extrabold tracking-tight t-ink">${escapeHTML(c.title)}</h2>
+      </div>
+      <button id="modalClose" class="btn px-3 py-2 text-sm">✕</button>
+    </div>
+    <div class="relative aspect-[16/9] rounded-xl overflow-hidden mb-4 img-wrap">
+      <img src="${escapeHTML(c.cover_image || '')}" alt="${escapeHTML(c.title)}" class="w-full h-full object-cover" onerror="this.classList.add('is-hidden');this.parentElement.classList.add('has-fallback');" />
+      <div class="img-fallback-icon">📘</div>
+    </div>
+    <div class="text-sm t-muted leading-relaxed space-y-1">
+      ${c.content}
+    </div>
+  `;
+
+  if (c.template) {
+    html += `
+      <div class="mt-6 p-4 rounded-xl" style="background:var(--card-2); border:1px solid var(--border);">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider t-muted">Mẫu tham khảo</span>
+          <button id="copyTemplate" class="btn text-xs px-3 py-1.5">Copy mẫu</button>
+        </div>
+        <pre class="text-xs whitespace-pre-wrap font-mono t-ink leading-relaxed">${escapeHTML(c.template)}</pre>
+      </div>
+    `;
+  }
+
+  if (c.hasDraft) {
+    const draft = store.get('draft_' + c.id, '');
+    html += `
+      <div class="mt-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider t-muted">Kho nháp của bạn</span>
+          <span id="draftStatus" class="text-[10px] t-muted"></span>
+        </div>
+        <textarea id="draftInput" rows="5" class="w-full rounded-xl p-3 text-sm t-ink outline-none" placeholder="Viết nháp ở đây, tự động lưu..." style="background:var(--card-2); border:1px solid var(--border); font-family:inherit;">${escapeHTML(draft)}</textarea>
+        <div class="flex justify-end mt-2">
+          <button id="copyDraft" class="btn text-xs px-3 py-1.5">Copy nháp</button>
+        </div>
+      </div>
+    `;
+  }
+
+  content.innerHTML = html;
+
+  const backdrop = document.getElementById('modalBackdrop');
+  backdrop.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+
+  const copyTemplate = document.getElementById('copyTemplate');
+  if (copyTemplate) {
+    copyTemplate.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(c.template).then(() => {
+          copyTemplate.textContent = 'Đã sao chép';
+          toast('Đã sao chép mẫu');
+          setTimeout(() => { copyTemplate.textContent = 'Copy mẫu'; }, 2000);
+        }).catch(() => toast('Không thể sao chép'));
+      }
+    });
+  }
+
+  const draftInput = document.getElementById('draftInput');
+  if (draftInput) {
+    let timer;
+    draftInput.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        store.set('draft_' + c.id, draftInput.value);
+        const st = document.getElementById('draftStatus');
+        if (st) {
+          st.textContent = 'Đã lưu';
+          setTimeout(() => { const x = document.getElementById('draftStatus'); if (x) x.textContent = ''; }, 1500);
+        }
+      }, 400);
+    });
+    const copyDraft = document.getElementById('copyDraft');
+    if (copyDraft) {
+      copyDraft.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(draftInput.value).then(() => {
+            copyDraft.textContent = 'Đã sao chép';
+            toast('Đã sao chép nháp');
+            setTimeout(() => { copyDraft.textContent = 'Copy nháp'; }, 2000);
+          }).catch(() => toast('Không thể sao chép'));
+        }
+      });
+    }
+  }
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modalBackdrop');
+  if (backdrop) backdrop.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+/* ===== QUESTS & STREAK ===== */
+
+function getQuests() {
+  const today = new Date().toDateString();
+  let q = store.get('quests', null);
+  if (!q || q.date !== today) {
+    q = {
+      date: today,
+      items: [
+        { id: 'profile', text: 'Hoàn thành hồ sơ đánh giá', done: false },
+        { id: 'save', text: 'Lưu ít nhất 1 trường', done: false },
+        { id: 'learn', text: 'Đọc 1 bài cẩm nang', done: false },
+      ],
+    };
+    store.set('quests', q);
+  }
+  return q;
+}
+
+function completeQuest(id) {
+  const q = getQuests();
+  const item = q.items.find(i => i.id === id);
+  if (item && !item.done) {
+    item.done = true;
+    store.set('quests', q);
+    renderQuests();
+  }
+}
+
+function renderQuests() {
+  const q = getQuests();
+  const el = document.getElementById('questList');
+  if (!el) return;
+  el.innerHTML = q.items.map(i => `
+    <label class="flex items-center gap-2 py-1 cursor-pointer">
+      <input type="checkbox" ${i.done ? 'checked' : ''} data-quest="${i.id}" class="w-4 h-4" style="accent-color:var(--teal);" />
+      <span class="text-xs ${i.done ? 'line-through t-muted' : 't-ink'}">${escapeHTML(i.text)}</span>
+    </label>
+  `).join('');
+  el.querySelectorAll('[data-quest]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const item = q.items.find(i => i.id === cb.dataset.quest);
+      if (item) {
+        item.done = cb.checked;
+        store.set('quests', q);
+        renderQuests();
+      }
+    });
+  });
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  let s = store.get('streak', { count: 0, last: null });
+  if (s.last !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (s.last === yesterday) s.count += 1;
+    else s.count = 1;
+    s.last = today;
+    store.set('streak', s);
+  }
+  const sc = document.getElementById('streakCount');
+  if (sc) sc.textContent = s.count;
+  const scp = document.getElementById('streakCountPop');
+  if (scp) scp.textContent = s.count;
+  return s;
+}
+
+/* ===== THEME ===== */
+
+function applyTheme(t) {
+  document.documentElement.classList.toggle('dark', t === 'dark');
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  store.set('theme', t);
+  state.theme = t;
+}
+
+function initTheme() {
+  const stored = store.get('theme', null);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = stored || (prefersDark ? 'dark' : 'light');
+  applyTheme(t);
+}
+
+/* ===== EXPORT ICS ===== */
+
+function exportICS() {
+  const savedSchools = state.saved
+    .map(id => SCHOLARSHIPS_DATA.find(s => s.id === id))
+    .filter(Boolean);
+
+  if (!savedSchools.length) {
+    toast('Chưa có trường nào được lưu');
+    return;
+  }
+
+  const now = new Date();
+  const dtstamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+  let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ScholPath//Scholarship Deadlines//VI\r\nCALSCALE:GREGORIAN\r\n';
+
+  savedSchools.forEach(s => {
+    const dt = s.deadline.replace(/-/g, '');
+    ics += 'BEGIN:VEVENT\r\n';
+    ics += 'UID:' + s.id + '@scholpath\r\n';
+    ics += 'DTSTAMP:' + dtstamp + '\r\n';
+    ics += 'DTSTART;VALUE=DATE:' + dt + '\r\n';
+    ics += 'SUMMARY:Hạn nộp ' + s.school + ' - ' + s.scholarship + '\r\n';
+    ics += 'DESCRIPTION:' + (isSafeHttpsUrl(s.official_url) ? s.official_url : '') + '\r\n';
+    ics += 'END:VEVENT\r\n';
+  });
+
+  ics += 'END:VCALENDAR';
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'scholpath-deadlines.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Đã tải lịch .ics');
+}
+
+/* ===== SUMMARY SHARE ===== */
+
+function copySummary() {
+  const p = state.profile;
+  let text = '📋 Tóm tắt ScholPath\n';
+
+  if (p) {
+    text += '\nHồ sơ: ' + (DEGREE_LABELS[p.degree] || p.degree) + ' · GPA ' + p.gpa + ' · IELTS ' + p.ielts + ' · Ngân sách $' + p.budget + '/năm\n';
+  }
+
+  if (state.results.length) {
+    text += '\nTop trường phù hợp:\n';
+    state.results.slice().sort((a, b) => b.match - a.match).slice(0, 3).forEach(s => {
+      text += '• ' + s.school + ' (' + s.country + ') - ' + s.scholarship + ' - ' + s.match + '%\n';
+    });
+  }
+
+  if (state.pinnedId) {
+    const pinned = SCHOLARSHIPS_DATA.find(s => s.id === state.pinnedId);
+    if (pinned) text += '\n⭐ Mục tiêu số 1: ' + pinned.school + '\n';
+  }
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('Đã sao chép tóm tắt')).catch(() => toast('Không thể sao chép'));
+  } else {
+    toast('Không thể sao chép');
+  }
+}
+
+/* ===== MISC ===== */
+
+function formatDate(iso) {
+  try {
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  } catch (e) { return iso; }
+}
+
+function toast(msg) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  ['find', 'learn', 'saved'].forEach(t => {
+    const panel = document.getElementById('tab-' + t);
+    if (panel) panel.classList.toggle('hidden', t !== tab);
+  });
+  const active = document.getElementById('tab-' + tab);
+  if (active) {
+    active.classList.remove('tab-panel');
+    void active.offsetWidth;
+    active.classList.add('tab-panel');
+  }
+}
+
+/* =====================================================================
+   6. EVENTS & INIT
+   ===================================================================== */
+
+function init() {
+  initTheme();
+  initForm();
+
+  state.saved = store.get('saved', []);
+  state.pinnedId = store.get('pinned', null);
+  state.profile = store.get('profile', null);
+  state.courseTopic = 'all';
+  state.filter = 'all';
+
+  updateStreak();
+  renderQuests();
+
+  document.querySelectorAll('[data-saved-count]').forEach(el => {
+    el.textContent = state.saved.length;
+  });
+
+  if (state.profile) {
+    formState.degree = state.profile.degree;
+    formState.gpa = String(state.profile.gpa);
+    formState.ielts = String(state.profile.ielts);
+    formState.achievements = [...(state.profile.achievements || [])];
+    formState.region = state.profile.region;
+    formState.budget = String(state.profile.budget);
+    syncFormChips();
+
+    state.results = SCHOLARSHIPS_DATA
+      .filter(s => s.degree === state.profile.degree)
+      .map(s => {
+        const m = computeMatch(state.profile, s);
+        return {
+          ...s,
+          match: m.score,
+          affordable: m.affordable,
+          overlap: m.overlap,
+          status: getStatus(m, state.profile, s),
+        };
+      });
+    renderResults();
+  }
+
+  renderSaved();
+  renderNorthStar();
+  renderCourseTopics();
+  renderCourses();
+  renderExploreSection();
+  initChat();
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  const fillBtn = document.getElementById('fillSample');
+  if (fillBtn) fillBtn.addEventListener('click', fillSample);
+  const resetBtn = document.getElementById('resetForm');
+  if (resetBtn) resetBtn.addEventListener('click', resetForm);
+  const computeBtn = document.getElementById('computeBtn');
+  if (computeBtn) computeBtn.addEventListener('click', onCompute);
+
+  const icsBtn = document.getElementById('exportICS');
+  if (icsBtn) icsBtn.addEventListener('click', exportICS);
+  const sumBtn = document.getElementById('copySummary');
+  if (sumBtn) sumBtn.addEventListener('click', copySummary);
+  const goFind = document.getElementById('goFind');
+  if (goFind) goFind.addEventListener('click', () => switchTab('find'));
+
+  const clearExploreBtn = document.getElementById('clearExplore');
+  if (clearExploreBtn) clearExploreBtn.addEventListener('click', clearExplore);
+
+  const themeBtn = document.getElementById('themeToggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  const streakBtn = document.getElementById('streakBtn');
+  const streakPop = document.getElementById('streakPopover');
+  const streakClose = document.getElementById('streakClose');
+  if (streakBtn && streakPop) {
+    streakBtn.addEventListener('click', () => {
+      streakPop.classList.toggle('hidden');
+      renderQuests();
+    });
+  }
+  if (streakClose && streakPop) {
+    streakClose.addEventListener('click', () => streakPop.classList.add('hidden'));
+  }
+
+  const backdrop = document.getElementById('modalBackdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeChat();
+      if (streakPop) streakPop.classList.add('hidden');
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
